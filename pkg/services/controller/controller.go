@@ -822,7 +822,7 @@ func getVolumeSize(capacityRange *csi.CapacityRange) (int64, error) {
 	size := capacityRange.GetRequiredBytes()
 
 	if capacityRange.GetRequiredBytes() < services.MinDiskSizeBytes {
-		if services.MinDiskSizeBytes > capacityRange.GetLimitBytes() {
+		if limit := capacityRange.GetLimitBytes(); limit != 0 && limit < services.MinDiskSizeBytes {
 			// https://github.com/container-storage-interface/spec/blob/master/spec.md#createvolume-errors
 			return 0, status.Error(codes.OutOfRange,
 				fmt.Sprintf("disk minimum size is %d bytes", services.MinDiskSizeBytes))
